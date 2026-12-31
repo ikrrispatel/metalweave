@@ -16,7 +16,7 @@ $(BUILD)/metalweave-cpu: $(CPU_SRC) $(CLI_SRC) include/metalweave/engine.hpp | $
 	$(CXX) $(CXXFLAGS) $(CPU_SRC) $(CLI_SRC) -o $@ $(LDFLAGS)
 
 $(BUILD)/metalweave-metal: $(CPU_SRC) src/metal_backend.mm $(CLI_SRC) kernels/metalweave.metal include/metalweave/engine.hpp | $(BUILD)
-	$(CXX) $(CXXFLAGS) -DMETALWEAVE_METAL=1 $(CPU_SRC) src/metal_backend.mm $(CLI_SRC) -framework Foundation -framework Metal -o $@
+	$(CXX) $(CXXFLAGS) -fobjc-arc -DMETALWEAVE_METAL=1 $(CPU_SRC) src/metal_backend.mm $(CLI_SRC) -framework Foundation -framework Metal -o $@
 
 test-cpu: $(BUILD)/metalweave-cpu
 	$(BUILD)/metalweave-cpu --test

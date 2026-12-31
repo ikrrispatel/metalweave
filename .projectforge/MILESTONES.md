@@ -2,8 +2,8 @@
 
 | ID | Milestone | Applicable | Dependencies | Applicability rationale | Validation command/evidence | Commit | Status | Commit rationale |
 |---|---|---|---|---|---|---|---|---|
-| M01 | State, selection and research | yes |  | extension classification and reference audit | test -s references/REFERENCE_ANALYSIS.md && test -s .projectforge/PLAN.md | pending | planned |  |
-| M02 | CPU arrays and independent algorithms | yes | M01 | CPU oracle for all bounded primitives | make test-cpu | pending | planned |  |
+| M01 | State, selection and research | yes |  | extension classification and reference audit | test -s references/REFERENCE_ANALYSIS.md && test -s .projectforge/PLAN.md | `3af60267df83fdbe6b68969bd7283dd07ae8729d` | verified | shared bootstrap commit; events record evidence |
+| M02 | CPU arrays and independent algorithms | yes | M01 | CPU oracle for all bounded primitives | make test-cpu | `3af60267df83fdbe6b68969bd7283dd07ae8729d` | verified | shared bootstrap commit; events record evidence |
 | M03 | Native Metal device and kernels | yes | M02 | direct MSL execution if the host exposes a device | make test | pending | planned |  |
 | M04 | Graph and resource safety | yes | M02 | dependency, cycle and limit checks | make test-cpu | pending | planned |  |
 | M05 | Benchmark corpus and crossover | yes | M03 | reproducible synchronized JSON timings | make benchmark && test -s reports/benchmark.json | pending | planned |  |

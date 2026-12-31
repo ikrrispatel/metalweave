@@ -4,6 +4,7 @@
 #include <cmath>
 #include <iomanip>
 #include <iostream>
+#include <limits>
 #include <random>
 #include <sstream>
 #include <stdexcept>
@@ -16,6 +17,11 @@ static Array random_array(const std::vector<std::size_t>& shape, std::mt19937& r
   for (auto& value : result.data()) value = values(rng); return result;
 }
 static void require(const bool condition, const char* message) { if (!condition) throw std::runtime_error(message); }
+template <typename Function>
+static void expect_throw(Function&& function, const char* message) {
+  try { function(); } catch (const std::exception&) { return; }
+  throw std::runtime_error(message);
+}
 static void expect_close(const Array& actual, const Array& expected, const float tolerance) {
   require(actual.shape() == expected.shape(), "shape mismatch");
   for (std::size_t i = 0; i < actual.size(); ++i) require(std::fabs(actual.data()[i] - expected.data()[i]) <= tolerance, "numeric mismatch");
@@ -24,9 +30,14 @@ static void expect_close(const Array& actual, const Array& expected, const float
 static void tests() {
   CpuBackend cpu; std::mt19937 rng(42U); auto a = random_array({3, 5}, rng); auto b = random_array({5, 4}, rng); auto c = cpu.matmul(a, b);
   require(c.shape() == std::vector<std::size_t>({3, 4}), "matmul shape"); require(Array({0}).size() == 0U, "empty array");
+  auto known = cpu.matmul(Array({2, 3}, {1, 2, 3, 4, 5, 6}), Array({3, 2}, {7, 8, 9, 10, 11, 12}));
+  require(known.data() == std::vector<float>({58, 64, 139, 154}), "matmul values");
   auto scan = cpu.scan_exclusive(Array({5}, {1, 2, 3, 4, 5})); require(scan.data() == std::vector<float>({0, 1, 3, 6, 10}), "scan");
   auto sorted = cpu.sort(Array({6}, {2, -1, 2, 0, 9, -3})); require(sorted.data() == std::vector<float>({-3, -1, 0, 2, 2, 9}), "sort");
-  ExecutionGraph graph; const auto first = graph.add({"add", {}, [&](const std::vector<Array>&) { return cpu.add(a, a); }}); graph.add({"fma", {first}, [&](const std::vector<Array>& deps) { return cpu.fma(deps[0], deps[0], 1.0F); }}); expect_close(graph.execute({}, cpu), cpu.fma(cpu.add(a, a), cpu.add(a, a), 1.0F), 1e-6F);
+  expect_throw([&] { (void)cpu.add(Array({2}), Array({3})); }, "shape validation");
+  expect_throw([&] { (void)cpu.matmul(Array({2, 3}), Array({2, 2})); }, "matmul validation");
+  expect_throw([&] { (void)Array({std::numeric_limits<std::size_t>::max(), 2}); }, "shape overflow");
+  ExecutionGraph graph; const auto first = graph.add({"add", {}, [&](const std::vector<Array>&) { return cpu.add(a, a); }}); graph.add({"fma", {first}, [&](const std::vector<Array>& deps) { return cpu.fma(deps[0], deps[0], 1.0F); }}); expect_close(graph.execute(cpu), cpu.fma(cpu.add(a, a), cpu.add(a, a), 1.0F), 1e-6F);
 #ifdef METALWEAVE_METAL
   MetalBackend metal;
   if (!metal.available()) { std::cout << "metal: SKIP device or runtime shader library unavailable\n"; return; }

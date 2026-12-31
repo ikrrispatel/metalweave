@@ -10,7 +10,10 @@
 
 namespace metalweave {
 
-std::size_t Shape2D::elements() const { return rows * cols; }
+std::size_t Shape2D::elements() const {
+  if (cols != 0U && rows > std::numeric_limits<std::size_t>::max() / cols) throw std::overflow_error("shape element count overflow");
+  return rows * cols;
+}
 
 Array::Array(std::vector<std::size_t> shape): shape_(std::move(shape)) {
   if (shape_.empty()) throw std::invalid_argument("array shape must not be empty");
@@ -66,6 +69,7 @@ Array CpuBackend::matmul(const Array& a, const Array& b) const {
     throw std::invalid_argument("matmul requires compatible rank-2 arrays");
   }
   const std::size_t m = a.shape()[0], k = a.shape()[1], n = b.shape()[1];
+  if (m != 0U && n > limits_.max_elements / m) throw std::length_error("matmul output exceeds configured limit");
   Array output({m, n});
   for (std::size_t i = 0; i < m; ++i)
     for (std::size_t p = 0; p < k; ++p) {
@@ -117,14 +121,18 @@ std::vector<std::size_t> ExecutionGraph::topological_order() const {
   return order;
 }
 
-Array ExecutionGraph::execute(const std::vector<Array>&, const CpuBackend&) const {
+Array ExecutionGraph::execute(const CpuBackend&) const {
   const auto order = topological_order(); std::vector<std::unique_ptr<Array>> results(nodes_.size());
+  std::vector<bool> has_child(nodes_.size(), false);
+  for (const auto& node : nodes_) for (const auto dep : node.dependencies) has_child[dep] = true;
   for (const auto index : order) {
     std::vector<Array> dependencies; for (const auto dep : nodes_[index].dependencies) { if (!results.at(dep)) throw std::logic_error("graph dependency not ready"); dependencies.push_back(*results.at(dep)); }
     results[index] = std::make_unique<Array>(nodes_[index].operation(dependencies));
   }
-  if (results.empty() || !results.back()) throw std::logic_error("cannot execute empty graph");
-  return *results.back();
+  std::size_t output = nodes_.size();
+  for (std::size_t i = 0; i < has_child.size(); ++i) if (!has_child[i]) { if (output != nodes_.size()) throw std::logic_error("graph has multiple terminal outputs"); output = i; }
+  if (output == nodes_.size() || !results[output]) throw std::logic_error("cannot execute empty graph");
+  return *results[output];
 }
 
 }  // namespace metalweave

@@ -5,8 +5,9 @@ kernel void elementwise_add(device const float* a [[buffer(0)]], device const fl
   if (gid < count) out[gid] = a[gid] + b[gid];
 }
 
-kernel void matmul_tiled(device const float* a [[buffer(0)]], device const float* b [[buffer(1)]], device float* out [[buffer(2)]], constant uint& m [[buffer(3)]], constant uint& k [[buffer(4)]], constant uint& n [[buffer(5)]], threadgroup float* tileA [[threadgroup(0)]], threadgroup float* tileB [[threadgroup(1)]], uint2 tid [[thread_position_in_threadgroup]], uint2 gid [[thread_position_in_grid]]) {
+kernel void matmul_tiled(device const float* a [[buffer(0)]], device const float* b [[buffer(1)]], device float* out [[buffer(2)]], constant uint& m [[buffer(3)]], constant uint& k [[buffer(4)]], constant uint& n [[buffer(5)]], threadgroup float* tileA [[threadgroup(0)]], threadgroup float* tileB [[threadgroup(1)]], uint2 tid [[thread_position_in_threadgroup]], uint2 group [[threadgroup_position_in_grid]]) {
   constexpr uint tile = 16;
+  const uint2 gid = group * tile + tid;
   float sum = 0.0f;
   for (uint base = 0; base < k; base += tile) {
     const uint a_col = base + tid.x, b_row = base + tid.y;

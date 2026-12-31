@@ -1,1 +1,1 @@
-{"workload":"matmul_127x193x241","backend":"cpu-reference","seed":2026,"warmups":2,"repetitions":7,"p50_ms":0.559666,"p95_ms":0.575208}
+{"workload":"matmul_127x193x241","backend":"cpu-reference","seed":2026,"warmups":2,"repetitions":7,"p50_ms":0.570334,"p95_ms":0.607166}

@@ -63,7 +63,7 @@ class ExecutionGraph {
   explicit ExecutionGraph(Limits limits = {}): limits_(limits) {}
   std::size_t add(GraphNode node);
   [[nodiscard]] std::vector<std::size_t> topological_order() const;
-  [[nodiscard]] Array execute(const std::vector<Array>& inputs, const CpuBackend& backend) const;
+  [[nodiscard]] Array execute(const CpuBackend& backend) const;
 
  private:
   Limits limits_;
@@ -80,7 +80,7 @@ struct MetalDeviceInfo {
 class MetalBackend {
  public:
   struct Impl;
-  MetalBackend();
+  explicit MetalBackend(Limits limits = {});
   ~MetalBackend();
   MetalBackend(const MetalBackend&) = delete;
   MetalBackend& operator=(const MetalBackend&) = delete;
