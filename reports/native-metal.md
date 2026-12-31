@@ -25,10 +25,10 @@ two warmups with synchronous end-to-end calls, including output allocation:
 
 | Workload | Backend | p50 | p95 |
 |---|---|---:|---:|
-| 127×193×241 GEMM | CPU reference | 0.504 ms | 0.541 ms |
-| 127×193×241 GEMM | Metal tiled | 0.494 ms | 0.688 ms |
-| 1,048,576-element sum | CPU reference | 0.529 ms | 0.568 ms |
-| 1,048,576-element sum | Metal hierarchical | 0.883 ms | 1.003 ms |
+| 127×193×241 GEMM | CPU reference | 0.481 ms | 0.492 ms |
+| 127×193×241 GEMM | Metal tiled | 0.465 ms | 1.463 ms |
+| 1,048,576-element sum | CPU reference | 0.539 ms | 0.590 ms |
+| 1,048,576-element sum | Metal hierarchical | 0.694 ms | 1.155 ms |
 
 These are local observations on one Apple M4 Pro, not universal speedup claims.
 The Metal reduction includes GPU partial reduction plus synchronized host

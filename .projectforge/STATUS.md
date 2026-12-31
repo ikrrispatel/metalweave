@@ -22,8 +22,8 @@ Matched CPU/Metal measurements are recorded in `reports/benchmark.json`.
 
 Independent numerical and Metal reviews completed; material findings were
 remediated. M06 remains open for recovery finalization and mandatory human
-publication review. Native Metal, Semgrep, and Trivy evidence are available;
-GitHub authentication remains unresolved.
+publication review. Native Metal, Semgrep, Trivy, Gitleaks, and sanitizer
+evidence are available; GitHub authentication remains unresolved.
 
 ## Milestone checkpoints
 - M01 -> planned; evidence=none; commit=pending

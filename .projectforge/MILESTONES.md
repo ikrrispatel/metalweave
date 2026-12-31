@@ -7,7 +7,7 @@
 | M03 | Native Metal device and kernels | yes | M02 | direct MSL execution if the host exposes a device | make test; runtime blocker recorded in reports/security.md | `0aee50947a9141c45997a9c737c5479cd94e9f3f` | verified | shared validation commit; M03–M05 are inseparable build/evidence outputs |
 | M04 | Graph and resource safety | yes | M02 | dependency, cycle and limit checks | make test-cpu; ASan/UBSan test | `0aee50947a9141c45997a9c737c5479cd94e9f3f` | verified | shared validation commit; M03–M05 are inseparable build/evidence outputs |
 | M05 | Benchmark corpus and crossover | yes | M03 | reproducible synchronized JSON timings | make benchmark && test -s reports/benchmark.json | `0aee50947a9141c45997a9c737c5479cd94e9f3f` | verified | shared validation commit; M03–M05 are inseparable build/evidence outputs |
-| M06 | Security, review, docs and release | yes | M04,M05 | scans, independent review and human publication review | make test && gitleaks detect --source . --no-banner --redact; Semgrep and Trivy blocked as documented | `4c39a9fc38413c4e256cdbe1ab31099d14a4f1dd` | committed | release verification remains blocked by environment and human review |
+| M06 | Security, review, docs and release | yes | M04,M05 | scans, independent review and human publication review | make test; Gitleaks, Semgrep and Trivy host scans; human review pending | `4c39a9fc38413c4e256cdbe1ab31099d14a4f1dd` | committed | local gates pass; publication remains blocked by authentication and human review |
 
 Non-applicable for the bounded first release: FP16, multi-device execution,
 distributed scheduling, CUDA, neural-network training, and production traces.
