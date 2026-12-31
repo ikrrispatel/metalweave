@@ -57,3 +57,4 @@ and mandatory human publication review.
 - M06 -> in_progress; evidence=none; commit=pending
 - M06 -> implemented; evidence=none; commit=pending
 - M06 -> validated; evidence=make test && gitleaks detect --source . --no-banner --redact; Semgrep and Trivy blocked as documented; commit=pending
+- M06 -> committed; evidence=none; commit=4c39a9fc38413c4e256cdbe1ab31099d14a4f1dd
