@@ -1,0 +1,13 @@
+{
+  "stage": "development",
+  "domain": "systems programming",
+  "complexity": "advanced",
+  "acceptance_criteria": [
+    {"id": "references", "status": "pass", "evidence": ["references/REFERENCE_ANALYSIS.md"]},
+    {"id": "cpu_correctness", "status": "pass", "evidence": ["make test-cpu", "ASan/UBSan test"]},
+    {"id": "metal_execution", "status": "blocked", "evidence": ["make test", "reports/security.md"]},
+    {"id": "security", "status": "blocked", "evidence": ["reports/security.md"]},
+    {"id": "review", "status": "pass", "evidence": ["reports/review.md"]},
+    {"id": "benchmarks", "status": "partial", "evidence": ["reports/benchmark.json"]}
+  ]
+}

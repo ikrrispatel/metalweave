@@ -6,7 +6,8 @@ Completed: state reconciliation, extension classification, hardware preflight,
 reference/license audit, initial CPU engine, Metal kernels and build harness.
 
 Milestones M01 and M02 are verified at commit
-`3af60267df83fdbe6b68969bd7283dd07ae8729d`.
+`3af60267df83fdbe6b68969bd7283dd07ae8729d`; M03–M05 are verified at
+`0aee50947a9141c45997a9c737c5479cd94e9f3f`.
 
 Current evidence: Apple M4 Pro, 12 CPU cores, 16-core GPU, 24 GiB unified
 memory, macOS 27.0.1, Metal SDK 27.0, Apple Clang 21. CMake is unavailable;
@@ -17,8 +18,9 @@ The native Metal target compiles, but the CLI reports no usable device/runtime
 queue and therefore does not claim GPU execution. CPU tests pass and the
 bounded benchmark is recorded in `reports/benchmark.json`.
 
-Next: finish GPU availability diagnosis, add graph/security/review evidence,
-and perform independent review and release gating.
+Independent numerical and Metal reviews completed; material findings were
+remediated. M06 remains open for final scans, review report, quality manifest,
+and mandatory human publication review.
 
 ## Milestone checkpoints
 - M01 -> planned; evidence=none; commit=pending
@@ -37,3 +39,21 @@ and perform independent review and release gating.
 - M01 -> verified; evidence=test -s references/REFERENCE_ANALYSIS.md && test -s .projectforge/PLAN.md; commit=3af60267df83fdbe6b68969bd7283dd07ae8729d
 - M02 -> committed; evidence=none; commit=3af60267df83fdbe6b68969bd7283dd07ae8729d
 - M02 -> verified; evidence=make test-cpu; commit=3af60267df83fdbe6b68969bd7283dd07ae8729d
+- M03 -> in_progress; evidence=none; commit=pending
+- M04 -> in_progress; evidence=none; commit=pending
+- M05 -> in_progress; evidence=none; commit=pending
+- M03 -> implemented; evidence=none; commit=pending
+- M03 -> validated; evidence=make test (Metal target compiles; runtime reports SKIP because no usable device/queue); commit=pending
+- M04 -> implemented; evidence=none; commit=pending
+- M04 -> validated; evidence=make test-cpu && clang++ -fsanitize=address,undefined ... && /tmp/metalweave-sanitize --test; commit=pending
+- M05 -> implemented; evidence=none; commit=pending
+- M05 -> validated; evidence=make benchmark && test -s reports/benchmark.json; commit=pending
+- M03 -> committed; evidence=none; commit=0aee50947a9141c45997a9c737c5479cd94e9f3f
+- M03 -> verified; evidence=make test; commit=0aee50947a9141c45997a9c737c5479cd94e9f3f
+- M04 -> committed; evidence=none; commit=0aee50947a9141c45997a9c737c5479cd94e9f3f
+- M04 -> verified; evidence=make test-cpu; commit=0aee50947a9141c45997a9c737c5479cd94e9f3f
+- M05 -> committed; evidence=none; commit=0aee50947a9141c45997a9c737c5479cd94e9f3f
+- M05 -> verified; evidence=make benchmark; commit=0aee50947a9141c45997a9c737c5479cd94e9f3f
+- M06 -> in_progress; evidence=none; commit=pending
+- M06 -> implemented; evidence=none; commit=pending
+- M06 -> validated; evidence=make test && gitleaks detect --source . --no-banner --redact; Semgrep and Trivy blocked as documented; commit=pending
