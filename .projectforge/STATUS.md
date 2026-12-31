@@ -11,8 +11,8 @@ Milestones M01 and M02 are verified at commit
 
 Current evidence: Apple M4 Pro, 12 CPU cores, 16-core GPU, 24 GiB unified
 memory, macOS 27.0.1, Metal SDK 27.0, Apple Clang 21. CMake is unavailable;
-the repository uses a Makefile. GitHub authentication is invalid, so remote
-publication is blocked.
+the repository uses a Makefile. Native GitHub authentication for `ikrrispatel`
+is valid in the host Terminal context; no remote repository exists yet.
 
 The restricted sandbox returns no Metal device. A narrowly scoped host Terminal
 run now proves native device discovery, queue creation, runtime shader
@@ -21,9 +21,9 @@ MetalWeave tests pass for add, irregular tiled GEMM, and hierarchical reduction.
 Matched CPU/Metal measurements are recorded in `reports/benchmark.json`.
 
 Independent numerical and Metal reviews completed; material findings were
-remediated. M06 remains open for recovery finalization and mandatory human
-publication review. Native Metal, Semgrep, Trivy, Gitleaks, and sanitizer
-evidence are available; GitHub authentication remains unresolved.
+remediated. M06 remains open for hosted CI, release verification, recovery
+finalization, and mandatory human publication review. Native Metal, Semgrep,
+Trivy, Gitleaks, and sanitizer evidence are available.
 
 ## Milestone checkpoints
 - M01 -> planned; evidence=none; commit=pending

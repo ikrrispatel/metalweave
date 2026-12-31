@@ -1,13 +1,28 @@
 {
-  "stage": "development",
+  "stage": "portfolio",
   "domain": "systems programming",
   "complexity": "advanced",
   "acceptance_criteria": [
-    {"id": "references", "status": "pass", "evidence": ["references/REFERENCE_ANALYSIS.md"]},
-    {"id": "cpu_correctness", "status": "pass", "evidence": ["make test-cpu", "ASan/UBSan test"]},
-    {"id": "metal_execution", "status": "blocked", "evidence": ["make test", "reports/security.md"]},
-    {"id": "security", "status": "blocked", "evidence": ["reports/security.md"]},
-    {"id": "review", "status": "pass", "evidence": ["reports/review.md"]},
-    {"id": "benchmarks", "status": "partial", "evidence": ["reports/benchmark.json"]}
-  ]
+    {"id": "reference_analysis", "status": "pass", "description": "Upstream designs and licenses are recorded without copied source.", "evidence": ["references/REFERENCE_ANALYSIS.md"]},
+    {"id": "tests", "status": "pass", "description": "CPU, sanitizer, and native Metal numerical tests pass.", "evidence": ["reports/native-metal.md"]},
+    {"id": "security", "status": "pass", "description": "Gitleaks, Semgrep, and Trivy checks completed with limitations recorded.", "evidence": ["reports/security.md"]},
+    {"id": "benchmarks", "status": "pass", "description": "Matched synchronized CPU and native Metal measurements are reproducible.", "evidence": ["reports/benchmark.json"]},
+    {"id": "review", "status": "pass", "description": "Two fresh-context reviews were remediated and rerun.", "evidence": ["reports/review.md"]},
+    {"id": "domain_validation", "status": "pass", "description": "Real Apple M4 Pro device discovery, queue creation, shader compilation, and execution were verified.", "evidence": ["reports/native-metal.md"]},
+    {"id": "documentation", "status": "pass", "description": "README, architecture, security, interview, and resume evidence are present.", "evidence": ["README.md", "docs/interview.md"]},
+    {"id": "ci", "status": "pass", "description": "Portable CPU and macOS native-target workflows are configured.", "evidence": [".github/workflows/ci.yml"]}
+  ],
+  "evidence": {
+    "reference_analysis": {"status": "pass", "evidence": ["references/REFERENCE_ANALYSIS.md"]},
+    "license_review": {"status": "pass", "evidence": ["references/REFERENCE_ANALYSIS.md"]},
+    "dependencies": {"status": "pass", "evidence": ["Makefile", "README.md"]},
+    "tests": {"status": "pass", "evidence": ["reports/native-metal.md"]},
+    "security": {"status": "pass", "evidence": ["reports/security.md"]},
+    "benchmarks": {"status": "pass", "evidence": ["reports/benchmark.json"]},
+    "review": {"status": "pass", "evidence": ["reports/review.md"]},
+    "documentation": {"status": "pass", "evidence": ["README.md", "docs/interview.md"]},
+    "ci": {"status": "pass", "evidence": [".github/workflows/ci.yml"]},
+    "domain_validation": {"status": "pass", "evidence": ["reports/native-metal.md"]}
+  },
+  "critical_findings": []
 }
