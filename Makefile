@@ -5,7 +5,7 @@ BUILD := build
 CPU_SRC := src/cpu_backend.cpp
 CLI_SRC := tools/metalweave.cpp
 
-.PHONY: all test test-cpu run benchmark clean
+.PHONY: all test test-cpu diagnostic run benchmark clean
 
 all: $(BUILD)/metalweave-cpu
 
@@ -24,12 +24,16 @@ test-cpu: $(BUILD)/metalweave-cpu
 test: test-cpu
 	@if [ "$$(uname -s)" = "Darwin" ]; then $(MAKE) $(BUILD)/metalweave-metal && $(BUILD)/metalweave-metal --test; else echo 'Metal integration skipped on non-macOS'; fi
 
+diagnostic: | $(BUILD)
+	$(CXX) -std=c++20 -O2 -fobjc-arc tools/metal_diagnostic.mm -framework Foundation -framework Metal -o $(BUILD)/metal-diagnostic
+	$(BUILD)/metal-diagnostic
+
 run: $(BUILD)/metalweave-cpu
 	$(BUILD)/metalweave-cpu --demo
 
 benchmark: $(BUILD)/metalweave-cpu
 	mkdir -p reports
-	$(BUILD)/metalweave-cpu --benchmark > reports/benchmark.json
+	@if [ "$$(uname -s)" = "Darwin" ]; then $(MAKE) $(BUILD)/metalweave-metal >/dev/null && $(BUILD)/metalweave-metal --benchmark > reports/benchmark.json; else $(BUILD)/metalweave-cpu --benchmark > reports/benchmark.json; fi
 
 clean:
 	rm -rf $(BUILD)

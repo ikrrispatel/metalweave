@@ -5,14 +5,16 @@ Date: 2026-12-31
 * `make test-cpu`: PASS.
 * AddressSanitizer/UndefinedBehaviorSanitizer CPU test: PASS.
 * Gitleaks: PASS, no leaks found in the repository history.
-* Semgrep: BLOCKED by the installed runtime's empty CA trust anchors; no
-  findings are claimed.
-* Trivy filesystem scan: BLOCKED because the vulnerability database could not
-  be downloaded with the current credentials/network; no clean dependency
-  result is claimed.
-* Native Metal target: compiles and links. Runtime test reports SKIP because
-  the process cannot obtain a usable Metal device/runtime queue; no GPU
-  execution result is claimed.
+* Semgrep: PASS outside the restricted sandbox, 0 findings across 25 tracked
+  files.
+* Trivy filesystem scan: PASS outside the restricted sandbox; no secrets were
+  found and no supported language files were present for vulnerability scanning.
+* Native Metal target: compiles and links. Inside the restricted Codex sandbox,
+  `MTLCreateSystemDefaultDevice()` returned nil. A narrowly scoped Terminal run
+  outside that sandbox discovered the Apple M4 Pro, created a command queue,
+  compiled a runtime shader, and executed a kernel successfully. This is an
+  environment boundary, not a shader or queue defect.
 
-The unresolved scanner and Metal-environment blockers prevent release-grade
-publication. They are environmental blockers, not waived findings.
+The restricted sandbox remains unable to expose Metal, but host-terminal native
+execution is now verified. Publication still requires the mandatory human
+review and GitHub authentication.

@@ -15,9 +15,13 @@ Findings remediated before this report:
   added.
 * Objective-C++ is compiled with ARC; pipeline/function failure paths have
   safe diagnostics; SIMD width is read from a compute pipeline state.
+* Irregular 17×19 · 19×23 GEMM is now part of the native regression test,
+  pipelines are cached outside timed calls, reduction threadgroup capacity is
+  checked, and CI compiles the native Metal target on macOS.
 
-Remaining limitations: the current process cannot obtain a usable Metal
-device/runtime queue, so GPU numerical agreement and performance remain
-unverified. Semgrep and Trivy are environmental blockers documented in
-`reports/security.md`. The first release does not claim GPU speedups, physical
-bandwidth, occupancy, or hosted GPU validation.
+Remaining limitations: the restricted Codex process cannot obtain a usable
+Metal device, while the host Terminal context can; the latter supplied the
+native correctness and benchmark evidence in `reports/native-metal.md`.
+Semgrep and Trivy now pass outside the restricted sandbox. The first release
+does not claim universal GPU speedups, physical bandwidth, occupancy, or hosted
+GPU validation.

@@ -14,13 +14,16 @@ memory, macOS 27.0.1, Metal SDK 27.0, Apple Clang 21. CMake is unavailable;
 the repository uses a Makefile. GitHub authentication is invalid, so remote
 publication is blocked.
 
-The native Metal target compiles, but the CLI reports no usable device/runtime
-queue and therefore does not claim GPU execution. CPU tests pass and the
-bounded benchmark is recorded in `reports/benchmark.json`.
+The restricted sandbox returns no Metal device. A narrowly scoped host Terminal
+run now proves native device discovery, queue creation, runtime shader
+compilation, and kernel execution; see `reports/native-metal.md`. Host-native
+MetalWeave tests pass for add, irregular tiled GEMM, and hierarchical reduction.
+Matched CPU/Metal measurements are recorded in `reports/benchmark.json`.
 
 Independent numerical and Metal reviews completed; material findings were
-remediated. M06 remains open for final scans, review report, quality manifest,
-and mandatory human publication review.
+remediated. M06 remains open for recovery finalization and mandatory human
+publication review. Native Metal, Semgrep, and Trivy evidence are available;
+GitHub authentication remains unresolved.
 
 ## Milestone checkpoints
 - M01 -> planned; evidence=none; commit=pending

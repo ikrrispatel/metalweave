@@ -1,6 +1,7 @@
 #include "metalweave/engine.hpp"
 
 #include <chrono>
+#include <algorithm>
 #include <cmath>
 #include <iomanip>
 #include <iostream>
@@ -46,6 +47,8 @@ static void tests() {
   expect_close(gpu_add, cpu.add(a, a), 1e-5F);
   auto gpu_matmul = metal.matmul_tiled(a, b);
   expect_close(gpu_matmul, c, 2e-3F);
+  auto irregular_a = random_array({17, 19}, rng); auto irregular_b = random_array({19, 23}, rng);
+  expect_close(metal.matmul_tiled(irregular_a, irregular_b), cpu.matmul(irregular_a, irregular_b), 2e-3F);
   require(std::fabs(metal.reduce_sum(a) - cpu.reduce_sum(a)) <= 1e-4F, "GPU reduction mismatch");
   std::cout << "metal: PASS device=" << info.name << " threads=" << info.max_threads_per_threadgroup << " threadgroup_memory=" << info.max_threadgroup_memory << "\n";
 #endif
@@ -56,9 +59,51 @@ static void demo() {
   CpuBackend cpu; std::mt19937 rng(7U); auto a = random_array({127, 193}, rng); auto b = random_array({193, 241}, rng); auto start = Clock::now(); auto c = cpu.matmul(a, b); auto elapsed = std::chrono::duration<double, std::milli>(Clock::now() - start).count(); std::cout << "{\"backend\":\"cpu-reference\",\"shape\":[127,241],\"ms\":" << std::fixed << std::setprecision(3) << elapsed << ",\"checksum\":" << cpu.reduce_sum(c) << "}\n";
 }
 
+static double percentile(std::vector<double> values, const double fraction) {
+  std::sort(values.begin(), values.end());
+  const double position = fraction * static_cast<double>(values.size() - 1U);
+  const auto lower = static_cast<std::size_t>(position);
+  const auto upper = std::min(lower + 1U, values.size() - 1U);
+  return values[lower] + (values[upper] - values[lower]) * (position - static_cast<double>(lower));
+}
+
+static std::vector<double> benchmark_cpu(const CpuBackend& cpu, const Array& a, const Array& b) {
+  for (int i = 0; i < 2; ++i) (void)cpu.matmul(a, b);
+  std::vector<double> samples;
+  for (int i = 0; i < 9; ++i) { const auto start = Clock::now(); auto c = cpu.matmul(a, b); (void)c; samples.push_back(std::chrono::duration<double, std::milli>(Clock::now() - start).count()); }
+  return samples;
+}
+
+template <typename Function>
+static std::vector<double> benchmark_scalar(Function&& function) {
+  for (int i = 0; i < 2; ++i) (void)function();
+  std::vector<double> samples;
+  for (int i = 0; i < 9; ++i) { const auto start = Clock::now(); (void)function(); samples.push_back(std::chrono::duration<double, std::milli>(Clock::now() - start).count()); }
+  return samples;
+}
+
 static void benchmark() {
-  CpuBackend cpu; std::mt19937 rng(2026U); auto a = random_array({127, 193}, rng); auto b = random_array({193, 241}, rng); for (int i = 0; i < 2; ++i) (void)cpu.matmul(a, b); std::vector<double> samples; for (int i = 0; i < 7; ++i) { const auto start = Clock::now(); auto c = cpu.matmul(a, b); (void)c; samples.push_back(std::chrono::duration<double, std::milli>(Clock::now() - start).count()); }
-  std::sort(samples.begin(), samples.end()); std::cout << "{\"workload\":\"matmul_127x193x241\",\"backend\":\"cpu-reference\",\"seed\":2026,\"warmups\":2,\"repetitions\":7,\"p50_ms\":" << samples[3] << ",\"p95_ms\":" << samples[6] << "}\n";
+  CpuBackend cpu; std::mt19937 rng(2026U); auto a = random_array({127, 193}, rng); auto b = random_array({193, 241}, rng); auto cpu_samples = benchmark_cpu(cpu, a, b);
+  std::cout << "{\"workload\":\"matmul_127x193x241\",\"seed\":2026,\"warmups\":2,\"repetitions\":9,\"timing\":\"synchronous end-to-end call including output allocation\",\"results\":[{\"backend\":\"cpu-reference\",\"p50_ms\":" << percentile(cpu_samples, 0.50) << ",\"p95_ms\":" << percentile(cpu_samples, 0.95);
+  auto reduction_input = random_array({1U << 20U}, rng);
+  auto cpu_reduction = benchmark_scalar([&] { return cpu.reduce_sum(reduction_input); });
+#ifdef METALWEAVE_METAL
+  MetalBackend metal;
+  if (metal.available()) {
+    for (int i = 0; i < 2; ++i) (void)metal.matmul_tiled(a, b);
+    std::vector<double> gpu_samples;
+    for (int i = 0; i < 9; ++i) { const auto start = Clock::now(); auto c = metal.matmul_tiled(a, b); (void)c; gpu_samples.push_back(std::chrono::duration<double, std::milli>(Clock::now() - start).count()); }
+    std::cout << "},{\"backend\":\"metal-tiled\",\"device\":\"" << metal.device_info().name << "\",\"p50_ms\":" << percentile(gpu_samples, 0.50) << ",\"p95_ms\":" << percentile(gpu_samples, 0.95);
+  }
+#endif
+  std::cout << "}],\"reduction_1048576\":{\"results\":[{\"backend\":\"cpu-reference\",\"p50_ms\":" << percentile(cpu_reduction, 0.50) << ",\"p95_ms\":" << percentile(cpu_reduction, 0.95);
+#ifdef METALWEAVE_METAL
+  if (metal.available()) {
+    auto gpu_reduction = benchmark_scalar([&] { return metal.reduce_sum(reduction_input); });
+    std::cout << "},{\"backend\":\"metal-hierarchical\",\"device\":\"" << metal.device_info().name << "\",\"p50_ms\":" << percentile(gpu_reduction, 0.50) << ",\"p95_ms\":" << percentile(gpu_reduction, 0.95);
+  }
+#endif
+  std::cout << "}]}}\n";
 }
 
 int main(int argc, char** argv) {

@@ -36,9 +36,10 @@ machine-readable results to `reports/benchmark.json`.
 * `tools/metalweave.cpp` — reproducible correctness and benchmark CLI.
 
 The first benchmark corpus is deliberately bounded for a 24 GiB Apple M4 Pro:
-deterministic FP32 inputs, dimensions 127×193×241 and 512×512×512, explicit
-warm-up/repetition counts, and synchronized end-to-end timings. Results are
-observations on the recorded machine, not claims about all Apple GPUs.
+deterministic FP32 inputs, an irregular 127×193×241 GEMM, and a 1,048,576-
+element reduction. Larger square GEMM sizes remain a follow-up experiment,
+not an unmeasured claim. Results are observations on the recorded machine, not
+claims about all Apple GPUs.
 
 ## License and provenance
 
