@@ -1,6 +1,6 @@
 # Status
 
-Phase: implementation / local validation
+Phase: published release / recovery reconciliation
 
 Completed: state reconciliation, extension classification, hardware preflight,
 reference/license audit, initial CPU engine, Metal kernels and build harness.
@@ -12,7 +12,8 @@ Milestones M01 and M02 are verified at commit
 Current evidence: Apple M4 Pro, 12 CPU cores, 16-core GPU, 24 GiB unified
 memory, macOS 27.0.1, Metal SDK 27.0, Apple Clang 21. CMake is unavailable;
 the repository uses a Makefile. Native GitHub authentication for `ikrrispatel`
-is valid in the host Terminal context; no remote repository exists yet.
+is valid in the host Terminal context. The public repository, v0.1.0 release,
+and protected profile synchronization are complete.
 
 The restricted sandbox returns no Metal device. A narrowly scoped host Terminal
 run now proves native device discovery, queue creation, runtime shader
@@ -21,9 +22,11 @@ MetalWeave tests pass for add, irregular tiled GEMM, and hierarchical reduction.
 Matched CPU/Metal measurements are recorded in `reports/benchmark.json`.
 
 Independent numerical and Metal reviews completed; material findings were
-remediated. M06 remains open for hosted CI, release verification, recovery
-finalization, and mandatory human publication review. Native Metal, Semgrep,
-Trivy, Gitleaks, and sanitizer evidence are available.
+remediated. Hosted branch CI run 53007132346 and v0.1.0 tag CI run 53007215150
+passed on published commit `b5440371e5ad003ff5239bc94140f6f203b3fa04`. The
+owner-approved publication review is recorded in `reports/release-review.md`.
+Native Metal, Semgrep, Trivy, Gitleaks, and sanitizer evidence remain available
+with their documented limitations.
 
 ## Milestone checkpoints
 - M01 -> planned; evidence=none; commit=pending
@@ -61,3 +64,5 @@ Trivy, Gitleaks, and sanitizer evidence are available.
 - M06 -> implemented; evidence=none; commit=pending
 - M06 -> validated; evidence=make test && gitleaks detect --source . --no-banner --redact; Semgrep and Trivy blocked as documented; commit=pending
 - M06 -> committed; evidence=none; commit=4c39a9fc38413c4e256cdbe1ab31099d14a4f1dd
+- M06 -> verified; evidence=hosted branch CI 53007132346; v0.1.0 tag CI 53007215150; GitHub release; protected profile sync; recovery reconciliation; commit=b5440371e5ad003ff5239bc94140f6f203b3fa04
+- M06 -> verified; evidence=make test; make benchmark; security scans; hosted CI 53007132346 and 53007215150; v0.1.0 release; profile sync d985caa; recovery reconciliation; commit=b5440371e5ad003ff5239bc94140f6f203b3fa04
